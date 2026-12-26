@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDE 核对 · 在线版</title>
+<style>
+  :root { --bg:#f6f7f9; --fg:#111827; --muted:#6b7280; --line:#e5e7eb; --acc:#1d4ed8; --acc-d:#1a45bd; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  main { max-width:720px; margin:0 auto; padding:56px 20px 72px; }
+  h1 { font-size:26px; letter-spacing:-.2px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:14px; margin:0 0 28px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px 24px; }
+  ol { margin:0; padding:0; list-style:none; counter-reset:s; }
+  li { counter-increment:s; display:flex; gap:14px; padding:14px 0; border-top:1px solid var(--line); }
+  li:first-child { border-top:0; padding-top:0; }
+  li::before { content:counter(s); flex:0 0 26px; height:26px; border-radius:50%; background:#eef2ff; color:var(--acc);
+               font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .t { font-weight:600; margin-bottom:2px; }
+  .d { color:var(--muted); font-size:13.5px; }
+  code { font:12.5px/1.5 "SF Mono",Consolas,monospace; background:#f3f4f6; padding:1px 5px; border-radius:4px; }
+  .drop { display:inline-flex; align-items:center; gap:8px; margin-top:10px; padding:9px 18px; border-radius:9px;
+          background:var(--acc); color:#fff; font-weight:600; font-size:14px; text-decoration:none; border:1px solid var(--acc-d); }
+  .drop:hover { background:var(--acc-d); }
+  .drop:focus-visible, button:focus-visible { outline:2px solid #93b4fb; outline-offset:2px; }
+  .row { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  button { font:inherit; font-size:13.5px; padding:8px 14px; border-radius:9px; border:1px solid var(--line);
+           background:#f3f4f6; color:#374151; cursor:pointer; }
+  button:hover { background:#e9ecef; }
+  .tip { font-size:13px; color:var(--muted); margin-top:10px; min-height:20px; }
+  .meta { margin-top:26px; font-size:12.5px; color:#9ca3af; display:flex; gap:14px; flex-wrap:wrap; }
+  .meta a { color:var(--acc); text-decoration:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>EDE 核对 · 在线版</h1>
+  <p class="sub">从服务器取最新版脚本，不用再复制那一长串代码。</p>
+
+  <div class="card">
+    <ol>
+      <li>
+        <div>
+          <div class="t">把按钮拖到书签栏</div>
+          <div class="d">先按 <code>Ctrl+Shift+B</code> 显示书签栏（Mac 是 <code>⌘+⇧+B</code>），再拖下面这个蓝色按钮上去。</div>
+          <a class="drop" id="bm" href="#"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11.5L12 16l4.5-4.5"/><path d="M4 19h16"/></svg>EDE 核对</a>
+        </div>
+      </li>
+      <li>
+        <div>
+          <div class="t">在 PLM 里打开「产品数据 → EDE文件查询报表」</div>
+          <div class="d">等表格加载出来。以后每次打开页面，点一下书签栏上的「EDE 核对」就行。</div>
+        </div>
+      </li>
+      <li>
+        <div>
+          <div class="t">有新版会自动提示</div>
+          <div class="d">面板挂上 1.5 秒后向本目录比对版本，发现新版本会在顶部出现「发现新版本 vX」的蓝条，点一下原地升级，书签不用重拖。</div>
+        </div>
+      </li>
+    </ol>
+
+    <div class="row">
+      <button id="cp" type="button">复制书签链接</button>
+      <button id="chk" type="button">查看服务器上的版本</button>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+
+  <div class="meta">
+    <span>脚本地址：<code id="u"></code></span>
+    <span><a id="dl" href="ede.js" target="_blank" rel="noreferrer">查看 ede.js</a></span>
+  </div>
+</main>
+
+<script>
+(function () {
+  var base = location.origin;
+  var src = base + '/ede.js';
+  var bm = 'javascript:(function(){var s=document.createElement("script");s.src="' + src + '?t="+Date.now();' +
+           's.onerror=function(){alert("加载失败：检查地址能否直接打开")};' +
+           '(document.head||document.documentElement).appendChild(s)})();void 0';
+  document.getElementById('bm').setAttribute('href', bm);
+  document.getElementById('u').textContent = src;
+  var tip = document.getElementById('tip');
+  document.getElementById('cp').onclick = function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(bm).then(function () {
+      tip.textContent = '已复制，' + bm.length + ' 个字符。';
+    }, function () { tip.textContent = '复制失败，请右键书签按钮选「复制链接地址」。'; });
+  };
+  document.getElementById('chk').onclick = function () {
+    tip.textContent = '正在查询…';
+    var s = document.createElement('script');
+    window.__EPV__ = function (v) { tip.textContent = '服务器上的版本：v' + (v && v.version || '未知'); };
+    s.src = base + '/version.js?t=' + Date.now();
+    s.onerror = function () { tip.textContent = '取不到 version.js。'; };
+    document.body.appendChild(s);
+  };
+})();
+</script>
+</body>
+</html>
