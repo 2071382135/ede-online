@@ -1,5 +1,5 @@
 /* ===========================================================================
-   EDE 文件核对助手 v5.0.11  ·  粘贴即用版（不需要装任何插件）
+   EDE 文件核对助手 v5.0.12  ·  粘贴即用版（不需要装任何插件）
    ---------------------------------------------------------------------------
    怎么用（就 3 步）：
      1. 在创维 PLM 里打开「产品数据 -> EDE文件查询报表」，等表格出来
@@ -19,7 +19,8 @@ void function () {
   // 之后面板会自动去这个目录拉 version.js 比对版本，点一下就能原地升级。
   try {
     var _selfSrc = (document.currentScript && document.currentScript.src) || '';
-    if (/^https?:/i.test(_selfSrc)) {
+    globalThis.__EDE_SELF_REMOTE__ = /^https?:/i.test(_selfSrc);
+    if (globalThis.__EDE_SELF_REMOTE__) {
       var _selfBase = _selfSrc.replace(/[?#].*$/, '').replace(/\/[^\/]*$/, '');
       if (_selfBase) {
         globalThis.__EDE_UPDATE_BASE__ = _selfBase;
@@ -30,7 +31,7 @@ void function () {
 
   var MAIN = async (args) => {
   const NS = '__EDE_V4__';
-  const VERSION = '5.0.11';
+  const VERSION = '5.0.12';
 
   // ---------- 0. 清理旧注入 ----------
   try { if (globalThis[NS] && typeof globalThis[NS].destroy === 'function') globalThis[NS].destroy(); } catch (e) { /* ignore */ }
@@ -2436,6 +2437,7 @@ void function () {
 
   // ---------- 13.6 在线更新 ----------
   const UPD_KEY = 'ede_update_base_v1';
+  const UPD_DEFAULT = 'https://ede-online.go.altare.global';  // 所有安装方式（书签/粘贴/油猴/扩展）默认的更新源
   const updBar = $('[data-upd]');
   const updMsg = $('[data-updmsg]');
   let updateInfo = null;   // { version, notes } 发现的新版本
@@ -2447,7 +2449,7 @@ void function () {
       const s = localStorage.getItem(UPD_KEY);
       if (s) return s.replace(/\/+$/, '');
     } catch (e) { /* ignore */ }
-    return '';
+    return UPD_DEFAULT;
   }
   function verParts(v) { return String(v || '0').replace(/^v/i, '').split('.').map(n => parseInt(n, 10) || 0); }
   function verCmp(a, b) {
@@ -2482,6 +2484,8 @@ void function () {
         if (info && info.version && verCmp(info.version, VERSION) > 0) {
           updateInfo = info; setUpdateBar(info);
           if (manual) log('发现新版本 v' + info.version, '#1d4ed8');
+          // 本地加载的旧副本（扩展 / 油猴 / 粘贴的旧文件）：不弹条，直接自动换成线上新版
+          if (!globalThis.__EDE_SELF_REMOTE__ && !manual) { log('发现新版本 v' + info.version + '，自动更新…', '#1d4ed8'); applyUpdate(); }
         } else if (manual) log('已是最新版本 v' + VERSION, '#15803d');
         finish(info || null);
       };
@@ -2587,7 +2591,7 @@ void function () {
   };
 };
 
-  // ================= 粘贴即用外壳 v5.0.11 =================
+  // ================= 粘贴即用外壳 v5.0.12 =================
   var PANEL = '[data-ede-v4]';
   var state = { booting: false, ok: false, failed: false, tries: 0 };
 
@@ -2604,7 +2608,7 @@ void function () {
     state.failed = true;
     if (window.__EDE_WATCH__) { clearInterval(window.__EDE_WATCH__); window.__EDE_WATCH__ = null; }
     var msg = e && e.message ? e.message : String(e);
-    try { console.error('[EDE v5.0.11] 启动失败，已停止重试：' + msg); } catch (x) {}
+    try { console.error('[EDE v5.0.12] 启动失败，已停止重试：' + msg); } catch (x) {}
   }
 
   function boot(manual) {
